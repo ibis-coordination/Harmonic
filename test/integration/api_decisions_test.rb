@@ -106,6 +106,41 @@ class ApiDecisionsTest < ActionDispatch::IntegrationTest
     assert_equal option.id, body["option_id"]
   end
 
+  test "votes nested under an option list only that option's votes" do
+    decision = create_decision(tenant: @tenant, collective: @collective, created_by: @user)
+    option1 = create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 1")
+    option2 = create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 2")
+    participant = DecisionParticipant.find_or_create_by!(decision: decision, user: @user)
+    vote1 = Vote.create!(option: option1, decision: decision, decision_participant: participant, accepted: 1, preferred: 0)
+    vote2 = Vote.create!(option: option2, decision: decision, decision_participant: participant, accepted: 1, preferred: 0)
+
+    get api_path("/#{decision.truncated_id}/options/#{option1.id}/votes"), headers: @headers
+    assert_response :success
+    assert_equal [vote1.id], JSON.parse(response.body).pluck("id")
+
+    get api_path("/#{decision.truncated_id}/options/#{option1.id}/votes/#{vote2.id}"), headers: @headers
+    assert_response :not_found
+  end
+
+  test "votes nested under a participant list only that participant's votes" do
+    decision = create_decision(tenant: @tenant, collective: @collective, created_by: @user)
+    option = create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 1")
+    other_user = create_user
+    @tenant.add_user!(other_user)
+    @collective.add_user!(other_user)
+    participant = DecisionParticipant.find_or_create_by!(decision: decision, user: @user)
+    other_participant = DecisionParticipant.find_or_create_by!(decision: decision, user: other_user)
+    vote = Vote.create!(option: option, decision: decision, decision_participant: participant, accepted: 1, preferred: 0)
+    other_vote = Vote.create!(option: option, decision: decision, decision_participant: other_participant, accepted: 1, preferred: 0)
+
+    get api_path("/#{decision.truncated_id}/participants/#{participant.id}/votes"), headers: @headers
+    assert_response :success
+    assert_equal [vote.id], JSON.parse(response.body).pluck("id")
+
+    get api_path("/#{decision.truncated_id}/participants/#{participant.id}/votes/#{other_vote.id}"), headers: @headers
+    assert_response :not_found
+  end
+
   test "get results returns voting results" do
     decision = create_decision(tenant: @tenant, collective: @collective, created_by: @user)
     option1 = create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 1")
