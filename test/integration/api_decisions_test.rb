@@ -50,7 +50,6 @@ class ApiDecisionsTest < ActionDispatch::IntegrationTest
   end
 
   test "show with include=options returns options" do
-    skip "Bug: Option model missing api_json method"
     decision = create_decision(tenant: @tenant, collective: @collective, created_by: @user)
     create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 1")
     get api_path("/#{decision.truncated_id}?include=options"), headers: @headers
@@ -77,7 +76,6 @@ class ApiDecisionsTest < ActionDispatch::IntegrationTest
   end
 
   test "list options returns all options" do
-    skip "Bug: Option model missing api_json method"
     decision = create_decision(tenant: @tenant, collective: @collective, created_by: @user)
     create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 1")
     create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 2")
@@ -85,6 +83,27 @@ class ApiDecisionsTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = JSON.parse(response.body)
     assert_equal 2, body.length
+  end
+
+  test "show option returns the option" do
+    decision = create_decision(tenant: @tenant, collective: @collective, created_by: @user)
+    option = create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 1")
+    get api_path("/#{decision.truncated_id}/options/#{option.id}"), headers: @headers
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal "Option 1", body["title"]
+  end
+
+  test "show vote returns the vote" do
+    decision = create_decision(tenant: @tenant, collective: @collective, created_by: @user)
+    option = create_option(tenant: @tenant, collective: @collective, created_by: @user, decision: decision, title: "Option 1")
+    participant = DecisionParticipant.find_or_create_by!(decision: decision, user: @user)
+    vote = Vote.create!(option: option, decision: decision, decision_participant: participant, accepted: 1, preferred: 0)
+
+    get api_path("/#{decision.truncated_id}/votes/#{vote.id}"), headers: @headers
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal option.id, body["option_id"]
   end
 
   test "get results returns voting results" do

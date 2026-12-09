@@ -58,6 +58,26 @@ class ApiCommitmentsTest < ActionDispatch::IntegrationTest
     assert body.key?("participants")
   end
 
+  test "list participants returns commitment participants" do
+    commitment = create_commitment(tenant: @tenant, collective: @collective, created_by: @user)
+    CommitmentParticipant.find_or_create_by!(commitment: commitment, user: @user)
+
+    get api_path("/#{commitment.truncated_id}/participants"), headers: @headers
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert body.any? { |p| p["user_id"] == @user.id }
+  end
+
+  test "show participant returns the commitment participant" do
+    commitment = create_commitment(tenant: @tenant, collective: @collective, created_by: @user)
+    participant = CommitmentParticipant.find_or_create_by!(commitment: commitment, user: @user)
+
+    get api_path("/#{commitment.truncated_id}/participants/#{participant.id}"), headers: @headers
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal @user.id, body["user_id"]
+  end
+
   test "show with include=backlinks returns backlinks" do
     commitment = create_commitment(tenant: @tenant, collective: @collective, created_by: @user)
     get api_path("/#{commitment.truncated_id}?include=backlinks"), headers: @headers
