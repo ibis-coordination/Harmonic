@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.69.5] - 2026-12-09
+
+### Fixed
+
+- **The v1 REST API's option, vote, and commitment participant endpoints work** (#601) — listing a decision's options and listing or showing a commitment's participants returned a 500 (their `api_json` didn't accept the `include:` the shared API controller passes), and showing a single option or vote always returned 404 (the shared lookup only resolved decisions, commitments, and notes).
+- **Nested votes are filtered by their option or participant** (#601) — `/decisions/:id/options/:option_id/votes` and `/decisions/:id/participants/:participant_id/votes` returned every vote on the decision. They now return only the votes for that option or participant, and showing a vote through another option's or participant's path is a 404. Clients that relied on the old behavior get fewer results; `/decisions/:id/votes` still lists them all.
+
+Deploy: web + sidekiq image update, no migrations.
+
 ## [1.69.4] - 2026-12-09
 
 ### Fixed
