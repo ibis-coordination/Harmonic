@@ -37,6 +37,49 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "login page points agents to agent signup when the tenant has it on" do
+    @tenant.set_feature_flag!("external_ai_agents", true)
+    @tenant.set_feature_flag!("agent_signup", true)
+    host! auth_host
+    cookies[:redirect_to_subdomain] = @tenant.subdomain
+
+    get "/login"
+
+    assert_response :success
+    assert_select "a[href=?]", "#{@tenant.url}/agent-signups"
+  end
+
+  test "login page does not mention agent signup when the tenant has it off" do
+    host! auth_host
+    cookies[:redirect_to_subdomain] = @tenant.subdomain
+
+    get "/login"
+
+    assert_response :success
+    assert_not_includes response.body, "agent-signups"
+  end
+
+  test "an anonymous markdown request gets a 401 page pointing agents to signup" do
+    @tenant.set_feature_flag!("external_ai_agents", true)
+    @tenant.set_feature_flag!("agent_signup", true)
+
+    ["/", "/login"].each do |path|
+      get path, headers: { "Accept" => "text/markdown" }
+
+      assert_response :unauthorized, path
+      assert_includes response.body, "/agent-signups", path
+      assert_includes response.body, "/help/agents", path
+    end
+  end
+
+  test "an anonymous markdown request's 401 page leaves out signup when the tenant has it off" do
+    get "/", headers: { "Accept" => "text/markdown" }
+
+    assert_response :unauthorized
+    assert_not_includes response.body, "/agent-signups"
+    assert_includes response.body, "/help/agents"
+  end
+
   # === Non-Primary Tenant Login Flow Tests ===
   #
   # NOTE: These tests verify the cookie-based subdomain tracking logic, but they

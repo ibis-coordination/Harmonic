@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   get 'healthcheck' => 'healthcheck#healthcheck'
   get 'metrics' => 'metrics#show'
   get 'robots.txt' => 'robots#show', as: :robots, defaults: { format: :txt }
+  get 'llms.txt' => 'llms_txt#show', as: :llms_txt, defaults: { format: :txt }
   get 'manifest' => 'rails/pwa#manifest', as: :pwa_manifest, defaults: { format: 'json' }
   get 'service-worker' => 'pwa#service_worker', as: :pwa_service_worker, defaults: { format: 'js' }
   get 'offline' => 'pwa#offline', as: :pwa_offline

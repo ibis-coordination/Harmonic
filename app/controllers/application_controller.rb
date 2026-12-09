@@ -640,6 +640,10 @@ class ApplicationController < ActionController::Base
                     json: { error: "Unauthorized" }
     end
 
+    # The login page is browser-only (and lives on the auth subdomain), so a
+    # markdown caller sent there reaches a dead end.
+    return render "shared/401", status: :unauthorized if request.format.md?
+
     if current_resource
       path = current_resource.path
       query_string = "?redirect_to_resource=#{path}"
