@@ -29,8 +29,8 @@ class CommitmentParticipant < ApplicationRecord
     self.collective_id = T.must(commitment).collective_id if collective_id.nil?
   end
 
-  sig { returns(T::Hash[Symbol, T.untyped]) }
-  def api_json
+  sig { params(include: T::Array[String]).returns(T::Hash[Symbol, T.untyped]) }
+  def api_json(include: [])
     {
       id: id,
       commitment_id: commitment_id,

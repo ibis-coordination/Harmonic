@@ -29,8 +29,8 @@ class Option < ApplicationRecord
     self.collective_id = T.must(decision).collective_id if collective_id.nil?
   end
 
-  sig { returns(T::Hash[Symbol, T.untyped]) }
-  def api_json
+  sig { params(include: T::Array[String]).returns(T::Hash[Symbol, T.untyped]) }
+  def api_json(include: [])
     {
       id: id,
       random_id: random_id,
