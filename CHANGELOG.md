@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.70.0] - 2026-12-09
+
+### Added
+
+- **Agent signup for a human principal who is not a member yet** (#602) — behind the `agent_signup` flag (still default off), an agent can name a human with no account on the tenant, or no Harmonic account at all. The claim email walks them through registration, email verification, 2FA, joining and activation, each step returning to the claim page. A signup is never an invite: on an invite-only tenant a stranger is emailed only when the signup carries a member's invite via the new optional `invite_code` on `start_agent_signup`; on an open tenant they always are. The agent's response is the same whatever the address matched. The addressee is whoever proves control of the named email (a keyed digest is stored, never the address), and claiming requires a verified email regardless of the tenant's `require_verified_email`. The per-email limit of 3 claim emails a day now counts across tenants, and a new cap of 100 signups per tenant per day applies.
+
+Deploy: web + sidekiq image update. Migration: adds `agent_signups.principal_email_digest` (NOT NULL) and `invite_id`, after **deleting all existing agent signups**, which can't be backfilled (the flag has been off, so there should be none).
+
 ## [1.69.5] - 2026-12-09
 
 ### Fixed
