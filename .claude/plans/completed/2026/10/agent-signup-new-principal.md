@@ -26,7 +26,7 @@ Today the addressee is `principal_user_id`, resolved at signup time, which is wh
 
 Trade-off accepted: registration cannot prefill the email (we do not have it). The human types their address; the digest check at claim confirms it.
 
-Agent signup is merged but unreleased, so production does not have the table yet; the column can be NOT NULL without a backfill. Dev rows get deleted before migrating.
+Agent signup shipped in 1.69.0 with the flag off everywhere. Existing signups never stored the address, so they cannot be backfilled: the migration deletes them before adding the NOT NULL column (a pending signup expires within 24h anyway, and nothing references the table).
 
 ## When the email is sent
 

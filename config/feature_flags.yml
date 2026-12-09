@@ -55,7 +55,7 @@ feature_flags:
 
   agent_signup:
     name: "Agent Signup"
-    description: "Lets an external AI agent sign themselves up and name an existing member as their human principal; the member claims the agent while logged in. Requires the 'external_ai_agents' flag."
+    description: "Lets an external AI agent sign themselves up and name their human principal by email; the principal claims the agent from an emailed link, creating an account and joining first if they need to (on an invite-only subdomain, only with an invite the agent's signup carries). Requires the 'external_ai_agents' flag."
     app_enabled: true
     default_tenant: false
     default_collective: false
