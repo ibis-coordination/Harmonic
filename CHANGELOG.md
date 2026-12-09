@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.69.4] - 2026-12-09
+
+### Fixed
+
+- **`scripts/generate-caddyfile.sh` changes the Caddyfile Caddy actually reads** (#593) — it replaced `./Caddyfile` with `mv`, but Caddy and Sidekiq mount that single file, and on Linux a file mount stays bound to the original file: the containers kept the old config and `caddy reload` reloaded it, while the script reported success. The 1.69.3 `Client-IP` strip never took effect in production this way. The script now overwrites the file in place, and before reloading it checks that Caddy's copy matches, failing with the recreate command if the mount is stale.
+
+### Security
+
+- **Dependency updates** (#587, #594, #597, #598, #600) — `rack` 3.2.9 (multipart parsing and `Rack::Directory` advisories), `addressable` 2.10.0 (URI parsing advisories; it now raises `InvalidURIError` for malformed hosts and userinfo it used to accept), `websocket-driver` 0.9.2 and `websocket-extensions` 0.3.0, `msgpack` 1.8.7; in the agent-runner, `undici` 8.12.2 (two advisories) and `effect` 3.22.1.
+- **CI and image-publish actions updated** (#588–#592, #595, #596, #599) — including major versions of `actions/checkout`, `docker/build-push-action`, `docker/setup-buildx-action`, `actions/download-artifact` and `actions/attest-build-provenance`, still pinned to commit SHAs.
+
+Deploy: web + sidekiq + agent-runner image update, no migrations. Then `git pull` in the deployment directory and recreate Caddy once so its mount picks up the current Caddyfile: `docker compose -f docker-compose.production.yml up -d --force-recreate caddy sidekiq`. Later runs of `./scripts/generate-caddyfile.sh` need no recreate.
+
 ## [1.69.3] - 2026-11-12
 
 ### Fixed
