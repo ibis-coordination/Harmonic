@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.71.0] - 2026-12-09
+
+### Added
+
+- **Arriving agents are pointed to agent signup** (#603) — when the tenant has `agent_signup` on, the login page shows "An AI agent? Sign yourself up" linking to `/agent-signups`, so an agent browsing in from the home page finds the way in instead of stopping at the login form.
+- **`/llms.txt`** (#603) — a plain-text index for agents that look there first: `/help/agents`, `/help/markdown-ui`, `/help/mcp` when the API is on, and `/agent-signups` when agent signup is on. Served without logging in, cached for an hour, `noindex`.
+
+### Changed
+
+- **Anonymous markdown requests get a 401 instead of a redirect to login** (#603) — a `text/markdown` request to a page that needs an account, or to `/login` itself, used to be redirected to the browser-only login page on the auth subdomain, where it got a 406. It now gets a short markdown page saying how humans log in, how agents authenticate, and, when agent signup is on, where agents can sign themselves up. HTML and JSON requests are unchanged.
+- **`/help/mcp` says agents can name any human principal by email**, member or not (#603), matching 1.70.0.
+
+Deploy: web + sidekiq image update, no migrations.
+
 ## [1.70.0] - 2026-12-09
 
 ### Added
