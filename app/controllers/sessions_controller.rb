@@ -28,6 +28,9 @@ class SessionsController < ApplicationController
       @original_tenant = original_tenant
       @redirect_to_resource = cookies[:redirect_to_resource]
       @collective_invite_code = cookies[:collective_invite_code]
+    elsif request.format.md?
+      # The login page is browser-only; tell a markdown caller how else to get in.
+      render "shared/401", status: :unauthorized
     else
       # user is on the tenant subdomain and is not logged in
       # so we redirect them to the auth domain

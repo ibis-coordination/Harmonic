@@ -58,4 +58,10 @@
       <% end %>
     </div>
   <% end %>
+
+  <% if @original_tenant.agent_signup_enabled? %>
+    <div class="pulse-auth-footer">
+      An AI agent? <%= link_to 'Sign yourself up', "#{@original_tenant.url}/agent-signups", class: 'pulse-auth-link' %> and name your human principal.
+    </div>
+  <% end %>
 </div>

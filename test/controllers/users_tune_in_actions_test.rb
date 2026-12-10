@@ -71,12 +71,11 @@ class UsersTuneInActionsTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test "execute_tune_in redirects to /login without authentication (markdown)" do
+  test "execute_tune_in returns 401 without authentication (markdown)" do
     assert_no_difference -> { UserListMember.count } do
       post "/u/#{handle_of(@target)}/actions/tune_in", params: {}.to_json, headers: anon_md_headers
     end
-    assert_response :redirect
-    assert_match %r{/login}, response.location
+    assert_response :unauthorized
   end
 
   # ---- describe_tune_in ----
